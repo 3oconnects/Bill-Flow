@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo } from 'react'
+import { useState, useRef, useEffect, Suspense } from 'react'
 import { NavLink, useNavigate, Outlet, useLocation } from 'react-router-dom'
 import {
   // Core
@@ -28,6 +28,7 @@ import { ThemeToggle } from '@/components/ThemeToggle'
 import { ROLE_PAGE_ACCESS, fmt } from '@/lib/utils'
 import { AlertCircle } from 'lucide-react'
 import ConfirmDialog from '@/components/ConfirmDialog'
+import { PageLoading } from '@/components/ui'
 
 // ── NAV configuration — new architecture ─────────────────────────────────────
 const NAV = [
@@ -162,7 +163,7 @@ function NavGroup({ item, allowed, collapsed }) {
       </div>
 
       {!collapsed && open && (
-        <div className="nav-children" style={{ height: 'auto', paddingTop: 2, paddingBottom: 6 }}>
+        <div className="nav-children" style={{ paddingTop: 2, paddingBottom: 6 }}>
           {visible.map(c => {
             const CIcon = c.icon
             // Custom active detection for query params
@@ -377,7 +378,15 @@ export default function AppLayout() {
               </button>
             </div>
           )}
-          <Outlet />
+          <Suspense
+            fallback={
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '60vh' }}>
+                <PageLoading />
+              </div>
+            }
+          >
+            <Outlet />
+          </Suspense>
         </main>
       </div>
       <ConfirmDialog />
